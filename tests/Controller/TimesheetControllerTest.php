@@ -707,6 +707,45 @@ class TimesheetControllerTest extends AbstractControllerBaseTestCase
         self::assertEquals('foo-bar', $timesheet->getDescription());
     }
 
+    public function testEditActionDescriptionFieldDoesNotUseNativeAutofocus(): void
+    {
+        $client = $this->getClientForAuthenticatedUser();
+
+        $fixture = new TimesheetFixtures();
+        $fixture->setAmount(1);
+        $fixture->setUser($this->getUserByRole(User::ROLE_USER));
+        $timesheets = $this->importFixture($fixture);
+        $id = $timesheets[0]->getId();
+
+        // render the form the same way as the frontend modal does (see KimaiAjaxModalForm)
+        $client->request('GET', $this->createUrl('/timesheet/' . $id . '/edit'), [], [], ['HTTP_X-Requested-With' => 'Kimai-Modal']);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $textarea = $client->getCrawler()->filter('textarea#timesheet_edit_form_description');
+        self::assertCount(1, $textarea, 'Could not find description field');
+
+        // the native autofocus attribute focuses the field when the modal content is injected,
+        // without showing the keyboard on iOS (especially in PWA standalone mode) - the already
+        // focused field then ignores taps and cannot be edited at all, see KimaiThemeInitializer
+        self::assertNull($textarea->attr('autofocus'), 'The native autofocus attribute must not be rendered on the description field');
+        self::assertSame('on', $textarea->attr('data-autofocus'), 'Expected the Kimai controlled data-autofocus attribute on the description field');
+    }
+
+    public function testCreateActionDurationFieldDoesNotUseNativeAutofocus(): void
+    {
+        $client = $this->getClientForAuthenticatedUser();
+
+        // render the form the same way as the frontend modal does (see KimaiAjaxModalForm)
+        $client->request('GET', $this->createUrl('/timesheet/create'), [], [], ['HTTP_X-Requested-With' => 'Kimai-Modal']);
+        self::assertTrue($client->getResponse()->isSuccessful());
+
+        $input = $client->getCrawler()->filter('input#timesheet_edit_form_duration');
+        self::assertCount(1, $input, 'Could not find duration field');
+
+        self::assertNull($input->attr('autofocus'), 'The native autofocus attribute must not be rendered on the duration field');
+        self::assertSame('on', $input->attr('data-autofocus'), 'Expected the Kimai controlled data-autofocus attribute on the duration field');
+    }
+
     public function testMultiDeleteAction(): void
     {
         $client = $this->getClientForAuthenticatedUser(User::ROLE_USER);

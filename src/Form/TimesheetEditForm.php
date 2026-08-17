@@ -140,7 +140,10 @@ class TimesheetEditForm extends AbstractType
 
         $descriptionOptions = ['required' => false];
         if (!$isNew) {
-            $descriptionOptions['attr'] = ['autofocus' => 'autofocus'];
+            // do not use the native autofocus attribute: it focuses the field when the form
+            // is injected into the modal, without a user gesture - iOS then never shows the
+            // keyboard for that field, so Kimai handles the focus itself (see KimaiThemeInitializer)
+            $descriptionOptions['attr'] = ['data-autofocus' => 'on'];
         }
         $builder->add('description', DescriptionType::class, $descriptionOptions);
         $builder->add('tags', TagsType::class, ['required' => false]);
@@ -313,7 +316,7 @@ class TimesheetEditForm extends AbstractType
         ];
 
         if ($autofocus) {
-            $durationOptions['attr']['autofocus'] = 'autofocus';
+            $durationOptions['attr']['data-autofocus'] = 'on';
         }
 
         $duration = $options['duration_minutes'];

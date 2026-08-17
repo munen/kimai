@@ -80,7 +80,9 @@ export default class KimaiThemeInitializer extends KimaiPlugin {
 
         modal.addEventListener('shown.bs.modal', () => {
             const form = modal.querySelector('form');
-            let formAutofocus = form.querySelectorAll('[autofocus]');
+            // [data-autofocus] is rendered by Kimai forms, while [autofocus] is kept for
+            // backwards compatibility with forms that still use the native attribute
+            let formAutofocus = form.querySelectorAll('[data-autofocus], [autofocus]');
             if (formAutofocus.length < 1) {
                 formAutofocus = form.querySelectorAll('input[type=text],input[type=date],textarea,select');
             }
